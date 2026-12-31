@@ -16,22 +16,27 @@ public class Keybinds {
     public static KeyMapping toggleFreelook;
     public static KeyMapping autoclickHold;
     public static KeyMapping triggerbotToggle;
+    public static KeyMapping autoclickRun;
 
 
     public static void register() {
         toggleFreelook = KeyMappingHelper.registerKeyMapping(new KeyMapping("Toggle Freelook", 0, category));
         autoclickHold = KeyMappingHelper.registerKeyMapping(new KeyMapping("Run Autoclicker", 0, category));
         triggerbotToggle = KeyMappingHelper.registerKeyMapping(new KeyMapping("Toggle Triggerbot", 0, category));
+        autoclickRun = KeyMappingHelper.registerKeyMapping(new KeyMapping("Run autoclicker", 0, category));
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (toggleFreelook.consumeClick()) {
                 Freelook.INSTANCE.toggle();
             }
+            while (autoclickHold.isDown()) {
+                Autoclicker.INSTANCE.held = true;
+            }
             while (triggerbotToggle.consumeClick()) {
                 TriggerBot.INSTANCE.toggle();
             }
-            while (autoclickHold.isDown()) {
-                Autoclicker.INSTANCE.held = true;
+            while (autoclickRun.consumeClick()) {
+                Autoclicker.INSTANCE.autoclick();
             }
         });
     }

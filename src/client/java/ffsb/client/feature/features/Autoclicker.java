@@ -51,6 +51,10 @@ public class Autoclicker extends Feature {
         }
     }
 
+    public void autoclick() {
+      autoclick(avgCps);
+    }
+
     private float distributionFunction(float a) {
         return (float) Math.exp(-(a*a));
     }
