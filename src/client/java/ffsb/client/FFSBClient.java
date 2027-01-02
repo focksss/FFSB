@@ -15,7 +15,7 @@ public class FFSBClient implements ClientModInitializer {
 	public static Minecraft MC = Minecraft.getInstance();
 	@Override
 	public void onInitializeClient() {
-		//Keybinds.register();
+		Keybinds.register();
 
 		Manager.register(Freelook.INSTANCE);
 		Manager.register(AntiScroll.INSTANCE);

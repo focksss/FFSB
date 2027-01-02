@@ -2,19 +2,12 @@ package ffsb.client.feature.features;
 
 import com.mojang.brigadier.arguments.FloatArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
-import ffsb.client.config.Config;
 import ffsb.client.config.ConfigManager;
 import ffsb.client.feature.Feature;
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.InteractionHand;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.item.component.SwingAnimation;
-import net.minecraft.world.phys.EntityHitResult;
-import net.minecraft.world.phys.HitResult;
 
 import static ffsb.client.FFSBClient.MC;
 import static net.fabricmc.fabric.api.client.command.v2.ClientCommands.argument;
@@ -27,36 +20,44 @@ public class Autoclicker extends Feature {
     public float randomizationFactor = 0.1F;
 
     public boolean held = false;
+    public int pendingSyntheticAttacks = 0;
 
     private long lastHitTime = System.currentTimeMillis();
+    private double interval = 100;
 
     public Autoclicker() { super("autoclick", "ac"); }
 
     @Override
     public void onTick() {
-        if (!held) return;
+        if (!isEnabled() || !held) {
+            return;
+        }
+        clearAttackKeyState();
         autoclick(avgCps);
-        held = false;
+    }
+
+    public void clearAttackKeyState() {
+        MC.options.keyAttack.setDown(false);
+        while (MC.options.keyAttack.consumeClick()) {
+            // cancel
+        }
     }
 
     public void autoclick(float cps) {
         long time = System.currentTimeMillis();
-        float interval = 1000.0F / cps;
-        if (time < lastHitTime + interval * (1.0 + ((2.0 * Math.random()) - 1.0) * randomizationFactor)) return;
+        if (time < lastHitTime + interval) return;
         LocalPlayer player = MC.player;
         if (player == null) return;
         if (MC.gameMode != null) {
             lastHitTime = time;
+            interval = (1000.0F / cps) * (1.0 + ((2.0 * Math.random()) - 1.0) * randomizationFactor);
+            pendingSyntheticAttacks++;
             KeyMapping.click(MC.options.keyAttack.getDefaultKey());
         }
     }
 
     public void autoclick() {
-      autoclick(avgCps);
-    }
-
-    private float distributionFunction(float a) {
-        return (float) Math.exp(-(a*a));
+        autoclick(avgCps);
     }
 
     @Override
@@ -65,7 +66,7 @@ public class Autoclicker extends Feature {
                 .then(literal("toggle")
                         .executes(ctx -> {
                             toggle();
-                            ctx.getSource().sendFeedback(Component.literal("Triggerbot: " + (enabled ? "ON" : "OFF")));
+                            ctx.getSource().sendFeedback(Component.literal("Autoclicker: " + (enabled ? "ON" : "OFF")));
                             ConfigManager.get().autoclickerEnabled = enabled;
                             ConfigManager.save();
                             return 1;

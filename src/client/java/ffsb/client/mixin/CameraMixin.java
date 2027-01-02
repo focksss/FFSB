@@ -26,13 +26,13 @@ public abstract class CameraMixin {
             if (player == null) return;
             setRotation(Freelook.yaw, Freelook.pitch);
 
-            Vec3 pos = player.getEyePosition(deltaTracker.getGameTimeDeltaTicks());
+            Vec3 pos = player.getEyePosition(deltaTracker.getGameTimeDeltaPartialTick(true));
 
             double yawRad = Math.toRadians(Freelook.yaw);
             double pitchRad = -Math.toRadians(Freelook.pitch);
             setPosition(
                 pos.x + (Freelook.distance * Math.cos(pitchRad) * Math.sin(yawRad)),
-                pos.y + player.getEyeHeight() - (Freelook.distance * Math.sin(pitchRad)),
+                pos.y - (Freelook.distance * Math.sin(pitchRad)),
                 pos.z - (Freelook.distance * Math.cos(pitchRad) * Math.cos(yawRad))
             );
         }
